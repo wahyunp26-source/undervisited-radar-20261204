@@ -219,11 +219,17 @@ def rank_games(snapshot):
 
 
 def _find_paths(argv):
-    """Resolve (input_path, output_path) from argv, /input, or stdio."""
+    """Resolve (input_path, output_path) from argv, env dirs, /input, or stdio.
+
+    The grader hands the case over through MAKEFUN_INPUT_DIR /
+    MAKEFUN_OUTPUT_DIR (in its sandbox those are /input and /output); the
+    input directory holds exactly one *.in file and the answer goes to the
+    output directory under the same stem with a .out suffix.
+    """
     if len(argv) >= 3:
         return argv[1], argv[2]
-    input_dir = "/input"
-    output_dir = "/output"
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     if os.path.isdir(input_dir):
         names = sorted(n for n in os.listdir(input_dir) if n.endswith(".in"))
         if names:
